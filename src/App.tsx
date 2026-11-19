@@ -15,7 +15,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { App as AntApp } from "antd";
 import { Provider } from "react-redux";
 import { Buffer } from "buffer";
@@ -34,11 +34,16 @@ import {
     ConnectCredentials,
     ConnectedStatus,
 } from "./connection/ConnectionInfo";
+import { loadSmartehSso } from "./smarteh/SmartehSso";
 import { useMQTTContext } from "./mqtt/MQTTHooks";
 import MQTTProvider from "./mqtt/MQTTProvider";
 import { useAppSelector, useAppDispatch } from "./app/hooks";
 import { selectStatus, statusError } from "./app/sliceConnection";
 import { statusLoading, statusReady } from "./app/sliceConnection";
+import {
+    disconnect,
+    loadConnectionCredentials,
+} from "./app/sliceConnection";
 import AppError from "./AppError";
 import "antd/dist/reset.css";
 import "./assets/main.css";
@@ -77,6 +82,7 @@ const MQTTApp: React.FC = () => {
     const [{ error }, { brokerconnect, brokerdisconnect }] = useMQTTContext();
     const dispatch = useAppDispatch();
     const status = useAppSelector(selectStatus);
+    const ssoFallback = useRef(false);
 
     useEffect(() => {
         if (status.name === "READY") {
@@ -137,18 +143,28 @@ const MQTTApp: React.FC = () => {
                     connectInfo = await loadResourceConnectInfo("dashboard");
                     connectCredentials = loadStoreConnectCredentials();
                     connected = loadStoreConnected();
-                    // } else if (config.mode === "URLQUERY") {
-                    //   const params = new URL(document.location.href).searchParams;
-                    //   let isDashboard = params.get("dashboard") !== null;
-                    //   let isStandard = params.get("standard") !== null;
-                    //   connectInfo = loadStoreConnectInfo();
-                    //   connectCredentials = loadStoreConnectCredentials();
-                    //   connected = loadStoreConnected();
                 } else {
                     // STANDARD (Default)
                     connectInfo = await loadStoreConnectInfo();
                     connectCredentials = loadStoreConnectCredentials();
                     connected = loadStoreConnected();
+                }
+
+                // SmartehCloud SSO: when the app is hosted by the dashboard it
+                // receives a short-lived MQTT ticket and connects immediately,
+                // so the user never re-enters broker credentials. Any failure
+                // falls back to the normal connect screen.
+                const sso = await loadSmartehSso();
+                if (sso) {
+                    connectInfo = {
+                        ...connectInfo,
+                        url: sso.url ?? connectInfo.url,
+                    };
+                    connectCredentials = {
+                        username: sso.username,
+                        password: sso.password,
+                    };
+                    connected = ConnectedStatus.CONNECTED;
                 }
 
                 dispatch(
@@ -166,6 +182,29 @@ const MQTTApp: React.FC = () => {
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [status]);
+
+    // When an SSO ticket is rejected (for example after the 8h TTL) fall back
+    // to the manual connect screen once instead of leaving the user stuck on
+    // an error page. The username is kept so only the password has to be typed.
+    useEffect(() => {
+        if (
+            ssoFallback.current ||
+            status.name !== "READY" ||
+            status.connected !== ConnectedStatus.CONNECTED ||
+            !error
+        ) {
+            return;
+        }
+        ssoFallback.current = true;
+        dispatch(disconnect());
+        dispatch(
+            loadConnectionCredentials({
+                username: status.connectCredentials.username,
+                password: "",
+            }),
+        );
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [error, status]);
 
     if (status.name === "INITIAL" || status.name === "LOADING") {
         return <AppLoading />;
