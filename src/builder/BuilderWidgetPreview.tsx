@@ -7,7 +7,7 @@ import ButtonUnit from "../units/ButtonUnit";
 import SwitchUnit from "../units/SwitchUnit";
 import SliderUnit from "../units/SliderUnit";
 import LogTool from "../units/LogTool";
-import { buildIconFormat, buildValueFormat } from "./builderFormat";
+import { buildIconFormat, buildLimitsFormat, buildValueFormat } from "./builderFormat";
 import type { BuilderWidget } from "./types";
 import { useI18n } from "../i18n/LocaleProvider";
 
@@ -59,7 +59,7 @@ const BuilderWidgetPreview: React.FC<BuilderWidgetPreviewProps> = ({
                     className={cls}
                     title={String(p.title ?? "")}
                     topic={String(p.topic ?? "")}
-                    format={buildValueFormat(p)}
+                    format={buildLimitsFormat(p)}
                     {...retain}
                 />
             );
@@ -109,7 +109,7 @@ const BuilderWidgetPreview: React.FC<BuilderWidgetPreviewProps> = ({
         case "logTool":
             return (
                 <Card className={cls} title={String(p.title ?? "Log")}>
-                    <LogTool topic={String(p.topic ?? "#")} />
+                    <LogTool subtopic={String(p.topic ?? "#")} />
                 </Card>
             );
         case "card":

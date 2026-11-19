@@ -47,7 +47,6 @@ import {
 import { ConnectInfoForm } from "./ConnectInfoForm";
 import ModalError from "../ModalError";
 import AppHeader from "../AppHeader";
-import UploadRaw from "./UploadRaw";
 import DashboardBuilder from "../builder/DashboardBuilder";
 import ThemeBuilder from "../builder/ThemeBuilder";
 import "./ContentConnect.css";

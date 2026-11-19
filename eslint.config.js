@@ -19,6 +19,16 @@ export default tseslint.config(
         },
         rules: {
             ...reactHooks.configs.recommended.rules,
+            // Underscore-prefixed names are intentional placeholders (interface
+            // implementations, unused callbacks).
+            "@typescript-eslint/no-unused-vars": [
+                "error",
+                {
+                    argsIgnorePattern: "^_",
+                    varsIgnorePattern: "^_",
+                    caughtErrorsIgnorePattern: "^_",
+                },
+            ],
             "react-refresh/only-export-components": [
                 "warn",
                 { allowConstantExport: true },

@@ -3,15 +3,13 @@ import {
     ICON_FORMAT_KEYS,
     VALUE_FORMAT_KEYS,
     WIDGET_CATALOG,
+    type CatalogFieldDef,
     type PropFieldDef,
     type WidgetCategoryKey,
     type WidgetTypeDef,
 } from "./widgetCatalog";
 
-function fieldLabel(
-    b: BuilderMessages,
-    field: PropFieldDef,
-): string {
+function fieldLabel(b: BuilderMessages, field: CatalogFieldDef): string {
     return b.fields[field.labelKey];
 }
 

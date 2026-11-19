@@ -77,6 +77,11 @@ export function buildValueFormat(props: Record<string, unknown>) {
     return unitSpread(props);
 }
 
+/** Limits-aware format for SliderUnit, which reads min/max/step directly. */
+export function buildLimitsFormat(props: Record<string, unknown>) {
+    return unitSpread(props);
+}
+
 export function buildIconValueFormat(props: Record<string, unknown>) {
     const kind = String(props.formatKind ?? "string");
     switch (kind) {

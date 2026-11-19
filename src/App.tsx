@@ -199,8 +199,10 @@ const MQTTApp: React.FC = () => {
         dispatch(disconnect());
         dispatch(
             loadConnectionCredentials({
-                username: status.connectCredentials.username,
-                password: "",
+                connectCredentials: {
+                    username: status.connectCredentials.username,
+                    password: "",
+                },
             }),
         );
         // eslint-disable-next-line react-hooks/exhaustive-deps

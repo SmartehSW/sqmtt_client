@@ -128,14 +128,6 @@ function emitProps(
     return lines;
 }
 
-function indentBlock(text: string, spaces: number): string {
-    const pad = " ".repeat(spaces);
-    return text
-        .split("\n")
-        .map(line => (line ? pad + line : line))
-        .join("\n");
-}
-
 function emitWidget(widget: BuilderWidget, depth = 2): string {
     const def = getWidgetDef(widget.typeId);
     const p = widget.props;

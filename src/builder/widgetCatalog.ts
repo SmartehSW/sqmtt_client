@@ -28,12 +28,9 @@ export type CatalogFieldDef = {
     placeholder?: string;
 };
 
-export type PropFieldDef = {
-    key: string;
+export type PropFieldDef = CatalogFieldDef & {
     label: string;
-    type: PropFieldType;
     options?: { value: string; label: string }[];
-    placeholder?: string;
 };
 
 export type CatalogWidgetDef = {
@@ -45,7 +42,7 @@ export type CatalogWidgetDef = {
     defaultProps: Record<string, unknown>;
 };
 
-export type WidgetTypeDef = CatalogWidgetDef & {
+export type WidgetTypeDef = Omit<CatalogWidgetDef, "fields"> & {
     label: string;
     category: string;
     fields: PropFieldDef[];
