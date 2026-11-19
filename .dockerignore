@@ -1,0 +1,12 @@
+# Build context hygiene for the SmartehMqtt image (see Dockerfile).
+node_modules
+dist
+dist-ssr
+.git
+.github
+.vscode
+.idea
+src.zip
+cert
+*.log
+*.local
