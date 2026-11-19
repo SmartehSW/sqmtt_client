@@ -15,7 +15,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { App as AntApp } from "antd";
 import { Provider } from "react-redux";
 import { Buffer } from "buffer";
@@ -34,12 +34,13 @@ import {
     ConnectCredentials,
     ConnectedStatus,
 } from "./connection/ConnectionInfo";
-import { loadSmartehSso } from "./smarteh/SmartehSso";
+import { isSmartehHosted, loadSmartehSso } from "./smarteh/SmartehSso";
 import { useMQTTContext } from "./mqtt/MQTTHooks";
 import MQTTProvider from "./mqtt/MQTTProvider";
 import { useAppSelector, useAppDispatch } from "./app/hooks";
 import { selectStatus, statusError } from "./app/sliceConnection";
 import { statusLoading, statusReady } from "./app/sliceConnection";
+import type { StatusReady } from "./app/sliceConnection";
 import {
     disconnect,
     loadConnectionCredentials,
@@ -65,6 +66,43 @@ if (appmodekeys.includes(appmode)) {
     APPMODE = AppMode.STANDARD;
 }
 
+/** Broker options shared by the initial connect and the SSO ticket refresh. */
+function brokerOptions(status: StatusReady, password: string) {
+    const {
+        clientId,
+        keepalive,
+        protocolVersion,
+        clean,
+        connectTimeout,
+        reconnectPeriod,
+        will,
+        willtopic,
+        willqos,
+        willretain,
+        willpayload,
+    } = status.connectInfo;
+
+    return {
+        username: status.connectCredentials.username,
+        password,
+        clientId,
+        keepalive,
+        protocolId: protocolVersion === 3 ? ("MQIsdp" as const) : ("MQTT" as const),
+        protocolVersion,
+        clean,
+        connectTimeout,
+        reconnectPeriod,
+        will: will
+            ? {
+                  topic: willtopic,
+                  qos: willqos,
+                  retain: willretain,
+                  payload: Buffer.from(willpayload || ""),
+              }
+            : undefined,
+    };
+}
+
 const App: React.FC = () => (
     <LocaleProvider>
         <AntApp>
@@ -83,46 +121,26 @@ const MQTTApp: React.FC = () => {
     const dispatch = useAppDispatch();
     const status = useAppSelector(selectStatus);
     const ssoFallback = useRef(false);
+    /** Lifetime of the dashboard ticket that is currently in use. */
+    const ssoTicket = useRef<{ expiresIn: number; password: string }>({
+        expiresIn: 0,
+        password: "",
+    });
+    /** Latest `status`, read by the refresh timer without re-arming it. */
+    const statusRef = useRef(status);
+    statusRef.current = status;
+    /** Bumped after a ticket refresh so the next one gets scheduled. */
+    const [ssoTick, setSsoTick] = useState(0);
 
     useEffect(() => {
         if (status.name === "READY") {
             if (status.connected === ConnectedStatus.CONNECTED) {
-                const {
-                    clientId,
-                    url,
-                    keepalive,
-                    protocolVersion,
-                    clean,
-                    connectTimeout,
-                    reconnectPeriod,
-                    will,
-                    willtopic,
-                    willqos,
-                    willretain,
-                    willpayload,
-                } = status.connectInfo;
-                const { username, password } = status.connectCredentials;
                 brokerconnect({
-                    url,
-                    options: {
-                        username,
-                        password,
-                        clientId,
-                        keepalive,
-                        protocolId: protocolVersion === 3 ? "MQIsdp" : "MQTT",
-                        protocolVersion,
-                        clean,
-                        connectTimeout,
-                        reconnectPeriod,
-                        will: will
-                            ? {
-                                  topic: willtopic,
-                                  qos: willqos,
-                                  retain: willretain,
-                                  payload: Buffer.from(willpayload || ""),
-                              }
-                            : undefined,
-                    },
+                    url: status.connectInfo.url,
+                    options: brokerOptions(
+                        status,
+                        status.connectCredentials.password,
+                    ),
                 });
             } else {
                 // ConnectedStatus.DISCONNECTED;
@@ -165,6 +183,10 @@ const MQTTApp: React.FC = () => {
                         password: sso.password,
                     };
                     connected = ConnectedStatus.CONNECTED;
+                    ssoTicket.current = {
+                        expiresIn: sso.expiresIn,
+                        password: sso.password,
+                    };
                 }
 
                 dispatch(
@@ -183,9 +205,10 @@ const MQTTApp: React.FC = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [status]);
 
-    // When an SSO ticket is rejected (for example after the 8h TTL) fall back
-    // to the manual connect screen once instead of leaving the user stuck on
-    // an error page. The username is kept so only the password has to be typed.
+    // When an SSO ticket is rejected (for example because the session ended)
+    // fall back to the manual connect screen once instead of leaving the user
+    // stuck on an error page. The username is kept so only the password has to
+    // be typed.
     useEffect(() => {
         if (
             ssoFallback.current ||
@@ -207,6 +230,71 @@ const MQTTApp: React.FC = () => {
         );
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [error, status]);
+
+    // Dashboard tickets are short-lived. Refresh them a few minutes before
+    // they expire and reconnect in place, so a long-running session (or a
+    // laptop waking up after a network drop) never lands on a login form.
+    // Outside the dashboard `ssoTicket.current.expiresIn` is 0 and this is a
+    // no-op.
+    useEffect(() => {
+        if (
+            status.name !== "READY" ||
+            status.connected !== ConnectedStatus.CONNECTED ||
+            ssoFallback.current ||
+            !isSmartehHosted()
+        ) {
+            return;
+        }
+        const { expiresIn } = ssoTicket.current;
+        if (!expiresIn) return;
+
+        const delay = Math.max(60, expiresIn - 300) * 1000;
+        let cancelled = false;
+        const timer = window.setTimeout(() => {
+            void loadSmartehSso().then(sso => {
+                if (cancelled) return;
+                if (!sso || sso.password === ssoTicket.current.password) {
+                    // Could not mint a ticket right now (upstream down, short
+                    // outage, ...). Try again later instead of dropping the
+                    // user to the login form.
+                    if (!sso) setSsoTick(tick => tick + 1);
+                    return;
+                }
+                ssoTicket.current = {
+                    expiresIn: sso.expiresIn,
+                    password: sso.password,
+                };
+                setSsoTick(tick => tick + 1);
+                const snapshot = statusRef.current;
+                if (
+                    snapshot.name !== "READY" ||
+                    snapshot.connected !== ConnectedStatus.CONNECTED
+                ) {
+                    return;
+                }
+                dispatch(
+                    loadConnectionCredentials({
+                        connectCredentials: {
+                            username: sso.username,
+                            password: sso.password,
+                        },
+                    }),
+                );
+                // `brokerconnect` replaces the existing client, so the refresh
+                // is a single, silent reconnect with the new ticket.
+                brokerconnect({
+                    url: sso.url ?? snapshot.connectInfo.url,
+                    options: brokerOptions(snapshot, sso.password),
+                });
+            });
+        }, delay);
+
+        return () => {
+            cancelled = true;
+            window.clearTimeout(timer);
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [status.name, status.name === "READY" ? status.connected : null, ssoTick]);
 
     if (status.name === "INITIAL" || status.name === "LOADING") {
         return <AppLoading />;
