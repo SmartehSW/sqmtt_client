@@ -15,7 +15,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import React, { createElement, Fragment } from "react";
+import React, { createElement, Fragment, useEffect, useState } from "react";
 import { Card } from "antd";
 import {
     faUpload,
@@ -38,7 +38,6 @@ import {
     faSpinner,
 } from "@fortawesome/free-solid-svg-icons";
 
-import * as Babel from "@babel/standalone";
 import { Buffer } from "buffer";
 import DashboardPage from "./dashboard/DashboardPage";
 import Dashboard from "./dashboard/Dashboard";
@@ -259,51 +258,100 @@ const getErrorMessage = (error: unknown, msg: string = "Unknown error") => {
     return msg;
 };
 
+type JsxCompileResult =
+    | { status: "loading" }
+    | { status: "compile-error"; message: string }
+    | { status: "execute-error"; message: string }
+    | { status: "ready"; output: string };
+
+/**
+ * `@babel/standalone` is ~3 MB and is only needed to compile a custom JSX
+ * dashboard, which is an authoring action, not a page load. It is imported on
+ * demand so the embedded client's first paint stays small (`vite.config.ts`
+ * keeps it in its own chunk and out of the service-worker precache).
+ */
+async function compileJsx(jsx: string): Promise<string> {
+    const Babel = await import("@babel/standalone");
+    const result = Babel.transform(jsx, {
+        presets: [
+            [
+                "react",
+                {
+                    pragma: "createElement",
+                    pragmaFrag: "Fragment",
+                },
+            ],
+        ],
+    });
+    return result.code ?? "";
+}
+
 const JSXRender: React.FC<{ jsx: string }> = ({ jsx }) => {
-    if (!jsx || !jsx.trim()) {
+    const [result, setResult] = useState<JsxCompileResult>({ status: "loading" });
+
+    useEffect(() => {
+        if (!jsx || !jsx.trim()) {
+            setResult({ status: "compile-error", message: "JSX code is empty." });
+            return;
+        }
+
+        let cancelled = false;
+        setResult({ status: "loading" });
+
+        compileJsx(jsx)
+            .then((output) => {
+                if (cancelled) return;
+                if (!output) {
+                    setResult({
+                        status: "execute-error",
+                        message: "JSX compiled code is empty",
+                    });
+                    return;
+                }
+                setResult({ status: "ready", output });
+            })
+            .catch((error: unknown) => {
+                if (cancelled) return;
+                setResult({
+                    status: "compile-error",
+                    message: getErrorMessage(error, "Unknown compilation error"),
+                });
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [jsx]);
+
+    if (result.status === "loading") {
         return (
-            <AppError
-                title="Failed to compile JSX code"
-                errorMessage="JSX code is empty."
-            />
+            <Card loading style={{ minHeight: 120 }}>
+                {null}
+            </Card>
         );
     }
 
-    let output;
-    try {
-        output = Babel.transform(jsx, {
-            presets: [
-                [
-                    "react",
-                    {
-                        pragma: "createElement",
-                        pragmaFrag: "Fragment",
-                    },
-                ],
-            ],
-        }).code;
-    } catch (error) {
+    if (result.status === "compile-error") {
         return (
             <AppError
                 title="Failed to compile JSX code"
-                errorMessage={getErrorMessage(
-                    error,
-                    "Unknown compilation error",
-                )}
+                errorMessage={result.message}
                 jsx={jsx}
             />
         );
     }
 
-    if (!output) {
+    if (result.status === "execute-error") {
         return (
             <AppError
                 title="Failed to execute JSX code"
-                errorMessage="JSX compiled code is empty"
+                errorMessage={result.message}
                 jsx={jsx}
             />
         );
     }
+
+    const output = result.output;
 
     let fn;
     try {
