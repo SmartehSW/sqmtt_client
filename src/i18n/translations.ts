@@ -1,4 +1,22 @@
 import type { SupportedLocale } from "./locales";
+import {
+    builderDe,
+    builderEn,
+    builderFr,
+    builderIt,
+    builderSi,
+    type BuilderMessages,
+} from "./builderMessages";
+import {
+    connectFormDe,
+    connectFormEn,
+    connectFormFr,
+    connectFormIt,
+    connectFormSi,
+    type ConnectFormMessages,
+} from "./connectFormMessages";
+
+export type { BuilderMessages, ConnectFormMessages };
 
 export type AppMessages = {
     common: {
@@ -34,44 +52,11 @@ export type AppMessages = {
         | "Disconnecting",
         string
     >;
-    connectForm: {
-        mqttTab: string;
-        dashboardTab: string;
-        stylesTab: string;
-        connect: string;
-        headerSmartehMqtt: string;
-        headerDashboardConnection: string;
-        url: string;
-        user: string;
-        password: string;
-        clientId: string;
-        keepAlive: string;
-        protocolVersion: string;
-        cleanSession: string;
-        connectionTimeout: string;
-        reconnectPeriod: string;
-        lastWill: string;
-        topic: string;
-        payload: string;
-        qos: string;
-        retain: string;
-        valUrlRequired: string;
-        valKeepAlive: string;
-        valProtocolVersion: string;
-        valConnectTimeout: string;
-        valReconnect: string;
-        valWillTopic: string;
-        valWillQos: string;
-        valWillRetain: string;
-        valDashboardUpload: string;
-        connectionValuesErrorTitle: string;
-        connectionValuesErrorMsg: string;
-        connectionStorageErrorTitle: string;
-        connectionStorageErrorMsg: string;
-    };
+    connectForm: ConnectFormMessages;
     upload: {
         nameLabel: string;
     };
+    builder: BuilderMessages;
 };
 
 const en: AppMessages = {
@@ -107,48 +92,11 @@ const en: AppMessages = {
         Reconnecting: "Reconnecting",
         Disconnecting: "Disconnecting",
     },
-    connectForm: {
-        mqttTab: "MQTT Connection",
-        dashboardTab: "Dashboard",
-        stylesTab: "Styles",
-        connect: "Connect",
-        headerSmartehMqtt: "Smarteh MQTT",
-        headerDashboardConnection: "Dashboard connection",
-        url: "URL",
-        user: "User",
-        password: "Password",
-        clientId: "Client ID",
-        keepAlive: "Keep alive",
-        protocolVersion: "Protocol version",
-        cleanSession: "Clean session",
-        connectionTimeout: "Connection timeout",
-        reconnectPeriod: "Reconnect period",
-        lastWill: "Last will message",
-        topic: "Topic",
-        payload: "Payload",
-        qos: "QoS",
-        retain: "Retain",
-        valUrlRequired: "Please input the url of the MQTT broker.",
-        valKeepAlive: "Please define a Keep alive value.",
-        valProtocolVersion: "Please define a Protocol version.",
-        valConnectTimeout: "Please define a Connection timeout value.",
-        valReconnect: "Please define a Reconnect period value.",
-        valWillTopic:
-            "Please input the url of the topic for the last will message.",
-        valWillQos: "Please input the QoS for the last will message.",
-        valWillRetain:
-            "Please input the retain value for the last will message.",
-        valDashboardUpload: "Please upload a dashboard definition file.",
-        connectionValuesErrorTitle: "Connection values error",
-        connectionValuesErrorMsg:
-            "Please fix the values with validation messages",
-        connectionStorageErrorTitle: "Connection error",
-        connectionStorageErrorMsg:
-            "Connection values cannot be stored locally. Please review the application permissions.",
-    },
+    connectForm: connectFormEn,
     upload: {
         nameLabel: "Name:",
     },
+    builder: builderEn,
 };
 
 const si: AppMessages = {
@@ -185,45 +133,11 @@ const si: AppMessages = {
         Reconnecting: "Ponovna vzpostavitev …",
         Disconnecting: "Prekinjanje …",
     },
-    connectForm: {
-        mqttTab: "MQTT povezava",
-        dashboardTab: "Nadzorna plošča",
-        stylesTab: "Slogi",
-        connect: "Poveži",
-        headerSmartehMqtt: "Smarteh MQTT",
-        headerDashboardConnection: "Povezava nadzorne plošče",
-        url: "URL",
-        user: "Uporabnik",
-        password: "Geslo",
-        clientId: "ID odjemalca",
-        keepAlive: "Keep alive",
-        protocolVersion: "Različica protokola",
-        cleanSession: "Čista seja",
-        connectionTimeout: "Časovna omejitev povezave",
-        reconnectPeriod: "Interval ponovne povezave",
-        lastWill: "Zadnja volja (sporočilo)",
-        topic: "Tema",
-        payload: "Tovor",
-        qos: "QoS",
-        retain: "Obdrži",
-        valUrlRequired: "Vnesite URL MQTT brokerja.",
-        valKeepAlive: "Določite vrednost keep alive.",
-        valProtocolVersion: "Določite različico protokola.",
-        valConnectTimeout: "Določite časovno omejitev povezave.",
-        valReconnect: "Določite interval ponovne povezave.",
-        valWillTopic: "Vnesite temo za sporočilo zadnje volje.",
-        valWillQos: "Vnesite QoS za sporočilo zadnje volje.",
-        valWillRetain: "Določite retain za sporočilo zadnje volje.",
-        valDashboardUpload: "Naložite datoteko z definicijo nadzorne plošče.",
-        connectionValuesErrorTitle: "Napaka v vrednostih povezave",
-        connectionValuesErrorMsg: "Popravite vrednosti glede na sporočila validacije",
-        connectionStorageErrorTitle: "Napaka pri povezavi",
-        connectionStorageErrorMsg:
-            "Vrednosti ni mogoče shraniti lokalno. Preverite dovoljenja aplikacije.",
-    },
+    connectForm: connectFormSi,
     upload: {
         nameLabel: "Ime:",
     },
+    builder: builderSi,
 };
 
 const it: AppMessages = {
@@ -260,46 +174,11 @@ const it: AppMessages = {
         Reconnecting: "Riconnessione",
         Disconnecting: "Disconnessione",
     },
-    connectForm: {
-        mqttTab: "Connessione MQTT",
-        dashboardTab: "Dashboard",
-        stylesTab: "Stili",
-        connect: "Connetti",
-        headerSmartehMqtt: "Smarteh MQTT",
-        headerDashboardConnection: "Connessione dashboard",
-        url: "URL",
-        user: "Utente",
-        password: "Password",
-        clientId: "ID client",
-        keepAlive: "Keep alive",
-        protocolVersion: "Versione protocollo",
-        cleanSession: "Sessione pulita",
-        connectionTimeout: "Timeout connessione",
-        reconnectPeriod: "Periodo riconnessione",
-        lastWill: "Testamento (last will)",
-        topic: "Topic",
-        payload: "Payload",
-        qos: "QoS",
-        retain: "Retain",
-        valUrlRequired: "Inserire l'URL del broker MQTT.",
-        valKeepAlive: "Definire un valore keep alive.",
-        valProtocolVersion: "Definire la versione del protocollo.",
-        valConnectTimeout: "Definire il timeout di connessione.",
-        valReconnect: "Definire il periodo di riconnessione.",
-        valWillTopic: "Inserire il topic per il messaggio last will.",
-        valWillQos: "Inserire il QoS per il messaggio last will.",
-        valWillRetain: "Impostare retain per il messaggio last will.",
-        valDashboardUpload: "Caricare un file di definizione della dashboard.",
-        connectionValuesErrorTitle: "Errore nei valori di connessione",
-        connectionValuesErrorMsg:
-            "Correggere i valori in base ai messaggi di validazione",
-        connectionStorageErrorTitle: "Errore di connessione",
-        connectionStorageErrorMsg:
-            "Impossibile salvare i valori in locale. Verificare i permessi dell'applicazione.",
-    },
+    connectForm: connectFormIt,
     upload: {
         nameLabel: "Nome:",
     },
+    builder: builderIt,
 };
 
 const fr: AppMessages = {
@@ -336,47 +215,11 @@ const fr: AppMessages = {
         Reconnecting: "Reconnexion",
         Disconnecting: "Déconnexion",
     },
-    connectForm: {
-        mqttTab: "Connexion MQTT",
-        dashboardTab: "Tableau de bord",
-        stylesTab: "Styles",
-        connect: "Connecter",
-        headerSmartehMqtt: "Smarteh MQTT",
-        headerDashboardConnection: "Connexion au tableau de bord",
-        url: "URL",
-        user: "Utilisateur",
-        password: "Mot de passe",
-        clientId: "ID client",
-        keepAlive: "Keep alive",
-        protocolVersion: "Version du protocole",
-        cleanSession: "Session propre",
-        connectionTimeout: "Délai de connexion",
-        reconnectPeriod: "Période de reconnexion",
-        lastWill: "Dernière volonté (message)",
-        topic: "Sujet",
-        payload: "Charge utile",
-        qos: "QoS",
-        retain: "Conserver",
-        valUrlRequired: "Saisir l'URL du courtier MQTT.",
-        valKeepAlive: "Définir une valeur keep alive.",
-        valProtocolVersion: "Définir la version du protocole.",
-        valConnectTimeout: "Définir le délai de connexion.",
-        valReconnect: "Définir la période de reconnexion.",
-        valWillTopic: "Saisir le sujet du message de dernière volonté.",
-        valWillQos: "Saisir le QoS du message de dernière volonté.",
-        valWillRetain: "Définir retain pour le message de dernière volonté.",
-        valDashboardUpload:
-            "Téléverser un fichier de définition du tableau de bord.",
-        connectionValuesErrorTitle: "Erreur de valeurs de connexion",
-        connectionValuesErrorMsg:
-            "Corrigez les valeurs selon les messages de validation",
-        connectionStorageErrorTitle: "Erreur de connexion",
-        connectionStorageErrorMsg:
-            "Impossible d'enregistrer les valeurs localement. Vérifiez les permissions de l'application.",
-    },
+    connectForm: connectFormFr,
     upload: {
         nameLabel: "Nom :",
     },
+    builder: builderFr,
 };
 
 const de: AppMessages = {
@@ -413,47 +256,11 @@ const de: AppMessages = {
         Reconnecting: "Wiederverbindung",
         Disconnecting: "Verbindung wird getrennt",
     },
-    connectForm: {
-        mqttTab: "MQTT-Verbindung",
-        dashboardTab: "Dashboard",
-        stylesTab: "Stile",
-        connect: "Verbinden",
-        headerSmartehMqtt: "Smarteh MQTT",
-        headerDashboardConnection: "Dashboard-Verbindung",
-        url: "URL",
-        user: "Benutzer",
-        password: "Passwort",
-        clientId: "Client-ID",
-        keepAlive: "Keep alive",
-        protocolVersion: "Protokollversion",
-        cleanSession: "Saubere Sitzung",
-        connectionTimeout: "Verbindungs-Timeout",
-        reconnectPeriod: "Wiederverbindungsintervall",
-        lastWill: "Letzter Wille (Nachricht)",
-        topic: "Thema",
-        payload: "Nutzdaten",
-        qos: "QoS",
-        retain: "Retain",
-        valUrlRequired: "Bitte die URL des MQTT-Brokers eingeben.",
-        valKeepAlive: "Bitte einen Keep-Alive-Wert angeben.",
-        valProtocolVersion: "Bitte die Protokollversion angeben.",
-        valConnectTimeout: "Bitte das Verbindungs-Timeout angeben.",
-        valReconnect: "Bitte das Wiederverbindungsintervall angeben.",
-        valWillTopic: "Bitte das Thema für die Last-Will-Nachricht eingeben.",
-        valWillQos: "Bitte den QoS für die Last-Will-Nachricht eingeben.",
-        valWillRetain: "Bitte Retain für die Last-Will-Nachricht angeben.",
-        valDashboardUpload:
-            "Bitte eine Dashboard-Definitionsdatei hochladen.",
-        connectionValuesErrorTitle: "Fehler bei Verbindungswerten",
-        connectionValuesErrorMsg:
-            "Bitte die Werte anhand der Validierungsmeldungen korrigieren",
-        connectionStorageErrorTitle: "Verbindungsfehler",
-        connectionStorageErrorMsg:
-            "Werte können nicht lokal gespeichert werden. Bitte Anwendungsberechtigungen prüfen.",
-    },
+    connectForm: connectFormDe,
     upload: {
         nameLabel: "Name:",
     },
+    builder: builderDe,
 };
 
 const catalog: Record<SupportedLocale, AppMessages> = {

@@ -48,6 +48,8 @@ import { ConnectInfoForm } from "./ConnectInfoForm";
 import ModalError from "../ModalError";
 import AppHeader from "../AppHeader";
 import UploadRaw from "./UploadRaw";
+import DashboardBuilder from "../builder/DashboardBuilder";
+import ThemeBuilder from "../builder/ThemeBuilder";
 import "./ContentConnect.css";
 import SVGIcon from "../format/SVGIcon";
 import { faPowerOff } from "@fortawesome/free-solid-svg-icons";
@@ -847,9 +849,8 @@ const ConnectStored: React.FC<{
                                                             },
                                                         ]}
                                                     >
-                                                        <UploadRaw
-                                                            accept=".jsx"
-                                                            className="myhConnectionForm-dashboard"
+                                                        <DashboardBuilder
+                                                            labels={t.builder}
                                                         />
                                                     </Form.Item>
                                                 </Col>
@@ -891,9 +892,8 @@ const ConnectStored: React.FC<{
                                                     lg={16}
                                                 >
                                                     <Form.Item name="dashboardcss">
-                                                        <UploadRaw
-                                                            accept=".css"
-                                                            className="myhConnectionForm-dashboardcss"
+                                                        <ThemeBuilder
+                                                            labels={t.builder}
                                                         />
                                                     </Form.Item>
                                                 </Col>

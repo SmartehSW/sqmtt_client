@@ -1,0 +1,134 @@
+.myh-builder-layout {
+    margin-top: 8px;
+}
+
+.myh-builder-palette-card .ant-card-body {
+    padding: 16px 18px;
+}
+
+.myh-builder-palette {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.myh-builder-palette-category {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.myh-builder-palette-category-title {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    line-height: 1.4;
+}
+
+.myh-builder-palette-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+}
+
+.myh-builder-canvas {
+    min-height: 320px;
+}
+
+.myh-builder-page-title {
+    margin: 0 0 4px !important;
+}
+
+.myh-builder-grid-hint {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.myh-builder-grid-surface {
+    min-height: 280px;
+    padding: 12px;
+    border: 1px dashed #d9d9d9;
+    border-radius: 8px;
+    background-color: #fafafa;
+    background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+    background-size: calc(25% - 6px) 120px;
+}
+
+.myh-builder-grid-item {
+    position: relative;
+    min-height: 80px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.myh-builder-grid-item--selected {
+    border-color: #1677ff;
+    box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.15);
+}
+
+.myh-builder-grid-item-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 6px;
+    margin-bottom: 4px;
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 6px;
+    z-index: 2;
+    position: relative;
+}
+
+.myh-builder-grid-item-preview {
+    pointer-events: none;
+}
+
+.myh-builder-grid-item-preview .ant-card,
+.myh-builder-grid-item-preview .ant-input,
+.myh-builder-grid-item-preview .ant-slider {
+    pointer-events: none;
+}
+
+.myh-builder-drag-handle {
+    cursor: grab;
+    color: #8c8c8c;
+    font-size: 14px;
+    user-select: none;
+    padding: 4px 8px;
+    border: none;
+    background: transparent;
+}
+
+.myh-builder-drag-handle:active {
+    cursor: grabbing;
+}
+
+.myh-builder-empty {
+    grid-column: 1 / -1;
+    padding: 48px 16px;
+    text-align: center;
+}
+
+.myh-builder-hint {
+    margin-top: 12px;
+    margin-bottom: 0;
+    font-size: 12px;
+}
+
+.myh-builder-drag-overlay {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    opacity: 0.95;
+    max-width: 360px;
+}
+
+/* Legacy list styles (unused) */
+.myh-builder-widget-row {
+    display: none;
+}

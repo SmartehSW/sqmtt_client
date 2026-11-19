@@ -15,7 +15,7 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-import React from "react";
+import React, { Children } from "react";
 import { Layout } from "antd";
 
 import "./AppHeader.css";
@@ -31,7 +31,9 @@ const AppHeader: React.FC<{
             <span className="myhAppHeader-title">
                 {title + (subtitle ? " - " + subtitle : "")}
             </span>
-            {children}
+            {Children.count(children) > 0 ? (
+                <div className="myhAppHeader-actions">{children}</div>
+            ) : null}
         </Layout.Header>
     );
 };
