@@ -41,6 +41,9 @@ const BASIC_TEMPLATE_WIDGETS: BuilderWidget[] = [
     createWidget("viewCard"),
 ];
 
+/** Stable reference so an empty page does not rebuild the memo below. */
+const NO_WIDGETS: BuilderWidget[] = [];
+
 const DashboardBuilder: React.FC<DashboardBuilderProps> = ({
     value,
     onChange,
@@ -51,7 +54,7 @@ const DashboardBuilder: React.FC<DashboardBuilderProps> = ({
     const [editorTab, setEditorTab] = useState("visual");
 
     const page = doc.pages[0];
-    const widgets = page?.widgets ?? [];
+    const widgets = page?.widgets ?? NO_WIDGETS;
 
     const selectedWidget = useMemo(
         () => widgets.find(w => w.id === selectedId) ?? null,

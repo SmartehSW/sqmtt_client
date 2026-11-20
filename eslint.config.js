@@ -29,9 +29,12 @@ export default tseslint.config(
                     caughtErrorsIgnorePattern: "^_",
                 },
             ],
+            // The locale provider and its context hook live together on
+            // purpose: the hook is the only way to consume the provider, and
+            // splitting the file would scatter the context over two modules.
             "react-refresh/only-export-components": [
                 "warn",
-                { allowConstantExport: true },
+                { allowConstantExport: true, allowExportNames: ["useI18n"] },
             ],
         },
     }

@@ -12,6 +12,14 @@ dist
 dist-ssr
 *.local
 
+# Local build-time configuration. `.env.example` is the committed template.
+.env
+.env.*
+!.env.example
+
+# Source archive kept from the fork; the tree itself is the source of truth.
+src.zip
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -1,46 +1,79 @@
-# SmartehMqtt
+# SmartehMqtt — embedded MQTT client
 
-SmartehMqtt is a [MQTT](https://en.wikipedia.org/wiki/MQTT) dashboard application inspired in my other MQTT project [HelloIoT](https://github.com/adrianromero/helloiot)
-You can use SmartehMqtt as a MQTT client application to publish and subscribe to topics or you can useSmartehMqttt as a client platform to create your own dashboardSmartehMqttqtt is a [PWA](https://en.wikipedia.org/wiki/Progressive_web_application) application and it can run on your favorite browser or installed on Windows, MacOS, Linux, and even in mobile devices iOS or Android.
-
-![Screenshot](./src/assets/SmartehMqtt.png)
-
-# Getting started
-
-## Execute and install SmartehMqtt
-
-To execute SmartehMqtt just open your browser and go to SmartehMqttt](<https://adrianromero.github.iSmartehMqttqtt/>). And if you want to install it, in the browser menu select _Install application_.
-
-## Install a MQTT Broker
-
-To run SmartehMqtt you need to install a MQTT broker or you can use a public MQTT broker. Public MQTT brokers can be good for testing or prototyping purposes. There is a list of MQTT brokers in the [MQTT Community Wiki](https://github.com/mqtt/mqtt.github.io/wiki/servers), you can choose the broker that better fits your needs. The broker must support WebSockets/SSL.
-
-For example SmartehMqtt has been verified to work with the public brokers by [EMQX](https://www.emqx.io/mqtt/public-mqtt5-broker) and [Mosquitto](https://test.mosquitto.org/)
-
-If you prefer to install it there are several options available like [Mosquitto](http://mosquitto.org/) [HiveMQ](http://www.hivemq.com/), [EMQTT](http://emqtt.io/),
-[Moquette](https://github.com/andsel/moquette) and more...
-
-## Execute SmartehMqtt from sources
-
-If you prefer to run SmartehMqtt from sources clone the repository and start. You will need and node and yarn installed first.
+A [MQTT](https://en.wikipedia.org/wiki/MQTT) client and dashboard builder for
+the SmartehCloud platform, forked from
+[HelloIoT](https://github.com/adrianromero/helloiot). It is deployed inside the
+dashboard at **`/mqtt-dashboard/`** and is normally opened in an iframe, so a
+signed-in dashboard user never types a broker username or password again.
 
 ```
-git clone https://github.com/adrianromero/SmartehMqtt
-cd ./SmartehMqtt
-yarn install
-yarn start
+Browser (dashboard iframe)          smarteh-mqtt-dashboard:80 (nginx + SPA)
+   │  GET /mqtt-dashboard/                    ▲
+   │  POST /dashboard/api/mqtt/credentials ───┘ same origin, session cookie
+   │        └─ mgmt-service POST /v1/client/mqtt-ticket  → HS256 ticket (8 h)
+   └─ MQTT CONNECT over WSS  username=<e-mail>  password=<ticket>
+         └─ Mosquitto go-auth → smarteh-cloud-mqtt-auth-go /auth/user
 ```
 
-# Other MQTT tools
+The ticket only replaces the password. The username stays the user's e-mail, so
+the broker's per-topic ACL (`/auth/acl` → project membership) is unchanged.
+Details and the threat model are in `docs/SSO.md` at the workspace root.
 
-In the [MQTT Community Wiki](https://github.com/mqtt/mqtt.github.io/wiki/tools), you can find a list of client applications and tools.
+## Single sign-on behaviour
 
-# Acknowledges
+`src/smarteh/SmartehSso.ts` decides whether the app is being hosted by the
+platform (path prefix `/mqtt-dashboard` or `?smarteh=1`) and, if so, fetches a
+ticket. Every failure — not hosted, 401, 503, malformed payload — returns
+`null` and the app falls back to its manual connect screen, so a standalone
+deployment (or a locally run `npm run dev`) keeps working exactly as before.
 
-Creative Commons 0 Licensed sound effects obtained from <https://freesound.org/>
+## Configuration
 
-# License
+Build-time only, inlined by Vite (see `.env.example`):
 
-SmartehMqtt is licensed under the GNU General Public License, Version 3, 29 June 2007.
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `VITE_MYH_APPMODE` | `STANDARD` | `STANDARD` shows the connect form, `DASHBOARD` jumps straight to the saved dashboard |
+| `VITE_SMARTEH_MQTT_API` | `/dashboard/api/mqtt/credentials` | Ticket endpoint; only needed when the app is not served from `/mqtt-dashboard/` on the dashboard origin |
 
-Copyright (C) 2021-2024 Adrián Romero.
+Nothing secret belongs in these variables — they end up in the bundle.
+
+## Development
+
+```sh
+npm ci --legacy-peer-deps
+npm run dev      # http://localhost:5173
+npm run build    # typecheck + production bundle in dist/
+npm run lint
+```
+
+The React 18 type packages that antd 5 pulls in conflict with the versions this
+app pins, hence `--legacy-peer-deps`; the Dockerfile and CI install the same
+way.
+
+## Deployment
+
+`Dockerfile` builds with `node:24-alpine` and serves `dist/` from
+`nginx:stable-alpine`. The image is published as
+`harbor.smarteh.si/smartehcloud/mqtt-dashboard` and started by
+`deploy/docker-compose.yml` (profile `apps`) as `smarteh-mqtt-dashboard`;
+`smarteh-cloud-base-nginx` proxies `/mqtt-dashboard/` to it behind
+`auth_request`, so an anonymous request is redirected to the dashboard login
+before the SPA is served.
+
+Build and typecheck are gated by `.github/workflows/ci.yml` (Node 24, warnings
+are errors) and the image build runs in the same workflow.
+
+## Using it with your own broker
+
+Any broker that supports MQTT over WebSockets is accepted — enter the WSS URL,
+username and password on the connect screen, or ship them in a saved
+configuration. The dashboard builder compiles a custom JSX dashboard at runtime
+(`@babel/standalone`, loaded on demand) and stores it in `localStorage`.
+
+## Acknowledgements and licence
+
+Sound effects from <https://freesound.org/>, CC0.
+
+GNU General Public License v3. Copyright (C) 2021-2024 Adrián Romero.
+Smarteh integration and platform hosting: Smarteh.
