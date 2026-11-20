@@ -20,6 +20,11 @@ dist-ssr
 # Source archive kept from the fork; the tree itself is the source of truth.
 src.zip
 
+# Local development TLS material (see cert/README.md). Never commit keys.
+cert/*.pem
+cert/*.key
+cert/*.crt
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
