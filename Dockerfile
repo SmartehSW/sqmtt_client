@@ -1,5 +1,7 @@
 # Stage 1: Build
-FROM node:20-alpine AS builder
+# Keep in sync with .github/workflows/ci.yml (node-version 24). Node 20 is end
+# of life; Vite 6 supports Node 22 and newer.
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
@@ -21,7 +23,8 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Serve
-FROM nginx:stable-alpine
+# Pinned: nginx:stable-alpine floats to whatever upstream calls stable.
+FROM nginx:1.27.5-alpine
 
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
