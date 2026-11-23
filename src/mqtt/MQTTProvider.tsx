@@ -56,10 +56,14 @@ const MQTTProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         disconnect();
 
         try {
-            const client: MqttClient = mqtt.connect(url, {
-                ...options,
-                rejectUnauthorized: false,
-            });
+            // No `rejectUnauthorized: false` here. It is a Node-only mqtt.js
+            // option: a browser ignores it, so it changed nothing today, but it
+            // advertised "we accept any certificate" to anyone reading the
+            // code and would take effect if this bundle ever ran in Electron or
+            // in a Node harness. TLS trust in the browser comes from the
+            // browser's own trust store; a self-signed broker certificate has
+            // to be installed there, not disabled here.
+            const client: MqttClient = mqtt.connect(url, options);
 
             client.on("connect", () =>
                 setState(s => ({
