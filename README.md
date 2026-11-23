@@ -27,6 +27,13 @@ ticket. Every failure — not hosted, 401, 503, malformed payload — returns
 `null` and the app falls back to its manual connect screen, so a standalone
 deployment (or a locally run `npm run dev`) keeps working exactly as before.
 
+When the app is hosted, the connect credentials are **not** persisted: the
+ticket is short-lived and re-minted from the session on every load, so only the
+username is kept in `localStorage`. Outside the dashboard the manual connect
+screen keeps remembering both fields as before. Storage writes are also
+best-effort — a browser that blocks `localStorage` (private mode, cookie policy)
+simply will not remember the connection instead of failing the connect handler.
+
 ## Configuration
 
 Build-time only, inlined by Vite (see `.env.example`):

@@ -17,6 +17,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { FileInfo } from "./UploadRaw";
 import { cyrb53str } from "../CryptFunctions";
+import { isSmartehHosted } from "../smarteh/SmartehSso";
 import type { QoS, IConnectPacket } from "mqtt-packet";
 
 export type ConnectInfo = {
@@ -100,7 +101,21 @@ export const loadStoreConnectInfo = async (): Promise<ConnectInfo> => {
 };
 
 export const saveStoreConnectInfo = (connectInfo: ConnectInfo): void => {
-    localStorage.setItem(STORECONNECTINFO, JSON.stringify(connectInfo));
+    writeStorage(STORECONNECTINFO, JSON.stringify(connectInfo));
+};
+
+/**
+ * localStorage is not guaranteed to be writable: private modes and a blocked
+ * cookie policy make `setItem` throw, and that used to abort the connect
+ * handler. Persistence is a convenience, so a failure is swallowed rather than
+ * stopping the connection.
+ */
+const writeStorage = (key: string, value: string): void => {
+    try {
+        localStorage.setItem(key, value);
+    } catch {
+        // Not remembered, but the session still works.
+    }
 };
 
 export type ConnectCredentials = {
@@ -127,10 +142,15 @@ export const loadStoreConnectCredentials = (): ConnectCredentials => {
 export const saveStoreConnectCredentials = (
     connectCredentials: ConnectCredentials,
 ): void => {
-    localStorage.setItem(
-        STORECONNECTCREDENTIALS,
-        JSON.stringify(connectCredentials),
-    );
+    // Hosted by the dashboard, the password is a short-lived ticket minted from
+    // the session and re-minted on every load, so storing it (or a manually
+    // typed broker password) would keep a secret in localStorage past the
+    // session it belongs to. Only the username is kept, so a fallback connect
+    // asks for the password alone.
+    const payload: ConnectCredentials = isSmartehHosted()
+        ? { username: connectCredentials.username, password: "" }
+        : connectCredentials;
+    writeStorage(STORECONNECTCREDENTIALS, JSON.stringify(payload));
 };
 
 export enum ConnectedStatus {
@@ -158,5 +178,5 @@ export const loadStoreConnected = (): ConnectedStatus => {
 };
 
 export const saveStoreConnectConnected = (connected: ConnectedStatus): void => {
-    localStorage.setItem(STORECONNECTED, ConnectedStatus[connected]);
+    writeStorage(STORECONNECTED, ConnectedStatus[connected]);
 };
