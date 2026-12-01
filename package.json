@@ -4,6 +4,9 @@
     "version": "1.0.1",
     "type": "module",
     "homepage": "https://smartehsw.github.io/smqtt_client",
+    "engines": {
+        "node": ">=24"
+    },
     "scripts": {
         "predeploy": "npm run build",
         "deploy": "gh-pages -d dist",
