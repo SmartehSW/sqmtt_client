@@ -74,7 +74,9 @@ export const LocaleProvider: React.FC<{
     const setLocale = useCallback((next: SupportedLocale) => {
         setLocaleState(next);
         try {
-            localStorage.setItem(LOCALE_STORAGE_KEY, next);
+            if (new URLSearchParams(window.location.search).get("smarteh") !== "embed") {
+                localStorage.setItem(LOCALE_STORAGE_KEY, next);
+            }
         } catch {
             /* ignore */
         }

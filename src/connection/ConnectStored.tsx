@@ -222,7 +222,7 @@ const ConnectStored: React.FC<{
                                                         <Input
                                                             autoComplete="off"
                                                             defaultValue={
-                                                                "wss://cloud.smarteh.com:9002"
+                                                                "wss://cloud.smarteh.com/mqtt-ws"
                                                             }
                                                             disabled={true}
                                                         />

@@ -75,7 +75,7 @@ export const loadStoreConnectInfo = async (): Promise<ConnectInfo> => {
         );
         return {
             clientId: "",
-            url: "wss://cloud.smarteh.com:9002",
+            url: "wss://cloud.smarteh.com/mqtt-ws",
             keepalive: 60,
             protocolVersion: 5,
             clean: true,

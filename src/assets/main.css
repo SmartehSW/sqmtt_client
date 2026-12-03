@@ -24,7 +24,13 @@ body {
 }
 
 .myhLayoutContent-panel {
-    margin: 24px;
+    margin: 12px;
+}
+
+@media (max-width: 720px) {
+    .myhLayoutContent-panel {
+        margin: 8px;
+    }
 }
 
 .myhLayoutContent-panel_center {

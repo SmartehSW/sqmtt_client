@@ -21,7 +21,14 @@ export function normalizeLocale(tag: string | undefined | null): SupportedLocale
 export function readInitialLocale(): SupportedLocale {
     if (typeof window === "undefined") return "en";
     try {
-        const q = new URLSearchParams(window.location.search).get("lang");
+        const params = new URLSearchParams(window.location.search);
+        const q = params.get("lang");
+        // Sandboxed embed must not touch localStorage. Chrome's wedged
+        // LevelDB (FILE_ERROR_NO_SPACE) rejects those writes asynchronously
+        // and then fails WebSockets in the same document.
+        if (params.get("smarteh") === "embed") {
+            return normalizeLocale(q);
+        }
         if (q) return normalizeLocale(q);
     } catch {
         /* ignore */

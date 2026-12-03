@@ -154,6 +154,57 @@ const MQTTApp: React.FC = () => {
         if (status.name === "INITIAL") {
             dispatch(statusLoading());
             const loadConfiguration = async (): Promise<void> => {
+                // Hosted by SmartehCloud: SSO first, zero localStorage / sample
+                // fetches. Those writes hit FILE_ERROR_NO_SPACE in Chrome and
+                // then the same-origin WebSocket upgrade fails even though a
+                // manual `new WebSocket(...)` from the console can succeed.
+                if (isSmartehHosted()) {
+                    const sso = await loadSmartehSso();
+                    if (sso) {
+                        ssoTicket.current = {
+                            expiresIn: sso.expiresIn,
+                            password: sso.password,
+                        };
+                        const connectInfo: ConnectInfo = {
+                            clientId: "",
+                            url:
+                                sso.url ??
+                                "wss://cloud.smarteh.com/mqtt-ws",
+                            keepalive: 60,
+                            protocolVersion: 5,
+                            clean: true,
+                            connectTimeout: 30000,
+                            reconnectPeriod: 5000,
+                            will: false,
+                            willtopic: "",
+                            willqos: 0,
+                            willretain: false,
+                            willpayload: "",
+                            dashboard: {
+                                name: "hosted.jsx",
+                                type: "text/jsx",
+                                data: '<DashboardPage title="Smarteh MQTT"></DashboardPage>',
+                            },
+                            dashboardcss: {
+                                name: "dashboard.css",
+                                type: "text/css",
+                                data: "",
+                            },
+                        };
+                        dispatch(
+                            statusReady({
+                                connectInfo,
+                                connectCredentials: {
+                                    username: sso.username,
+                                    password: sso.password,
+                                },
+                                connected: ConnectedStatus.CONNECTED,
+                            }),
+                        );
+                        return;
+                    }
+                }
+
                 let connectInfo: ConnectInfo;
                 let connectCredentials: ConnectCredentials;
                 let connected: ConnectedStatus;
@@ -168,10 +219,7 @@ const MQTTApp: React.FC = () => {
                     connected = loadStoreConnected();
                 }
 
-                // SmartehCloud SSO: when the app is hosted by the dashboard it
-                // receives a short-lived MQTT ticket and connects immediately,
-                // so the user never re-enters broker credentials. Any failure
-                // falls back to the normal connect screen.
+                // SmartehCloud SSO fallback if hosted detection missed.
                 const sso = await loadSmartehSso();
                 if (sso) {
                     connectInfo = {
@@ -310,39 +358,72 @@ const MQTTApp: React.FC = () => {
     }
 
     // Now status === "READY"
-
-    if (status.connected === ConnectedStatus.DISCONNECTED) {
-        // Connection Component
-        if (APPMODE === AppMode.DASHBOARD) {
-            return (
-                <ConnectRemote
-                    connectInfo={status.connectInfo}
-                    connectCredentials={status.connectCredentials}
-                />
-            );
-        }
-        // mode === STANDARD (Default)
-        return (
+    const connectScreen =
+        APPMODE === AppMode.DASHBOARD ? (
+            <ConnectRemote
+                connectInfo={status.connectInfo}
+                connectCredentials={status.connectCredentials}
+            />
+        ) : (
             <ConnectStored
                 connectInfo={status.connectInfo}
                 connectCredentials={status.connectCredentials}
             />
         );
-    }
 
-    // Application connected!!!
-
-    if (error) {
-        return (
-            <AppError
-                title={t.app.mqttConnectFailed}
-                errorMessage={error.message}
-            />
-        );
-    }
-    const jsx = status.connectInfo.dashboard.data;
-    const css = status.connectInfo.dashboardcss.data;
-    return <AppDashboard jsx={jsx} css={css} />;
+    return (
+        <ViewBoundary
+            key={status.connected}
+            fallback={connectScreen}
+            onCrash={() => {
+                brokerdisconnect();
+                dispatch(disconnect());
+            }}
+        >
+            {status.connected === ConnectedStatus.DISCONNECTED ? (
+                connectScreen
+            ) : error ? (
+                <AppError
+                    title={t.app.mqttConnectFailed}
+                    errorMessage={error.message}
+                />
+            ) : (
+                <AppDashboard
+                    jsx={status.connectInfo.dashboard.data}
+                    css={status.connectInfo.dashboardcss.data}
+                />
+            )}
+        </ViewBoundary>
+    );
 };
+
+/**
+ * A failed effect cleanup used to unmount the whole tree and leave a blank
+ * iframe. This boundary stays mounted and puts the connect screen back.
+ */
+class ViewBoundary extends React.Component<
+    {
+        fallback: React.ReactNode;
+        onCrash: () => void;
+        children: React.ReactNode;
+    },
+    { hasError: boolean }
+> {
+    state = { hasError: false };
+
+    static getDerivedStateFromError(): { hasError: boolean } {
+        return { hasError: true };
+    }
+
+    componentDidCatch(error: unknown): void {
+        console.error("[mqtt-dashboard] view crashed", error);
+        this.props.onCrash();
+    }
+
+    render(): React.ReactNode {
+        if (this.state.hasError) return this.props.fallback;
+        return this.props.children;
+    }
+}
 
 export default App;

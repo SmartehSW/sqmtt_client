@@ -62,7 +62,11 @@ const Dashboard: React.FC<DashboardProps> = ({
         }
     });
 
-    useEffect(() => window.scrollTo(0, 0), [panelkey]);
+    useEffect(() => {
+        // A returned value becomes the effect cleanup. scrollTo's result is
+        // not a function, and React then crashes the page on unmount.
+        window.scrollTo(0, 0);
+    }, [panelkey]);
 
     function handleSelect({ key }: { key: string }) {
         hideDrawer();

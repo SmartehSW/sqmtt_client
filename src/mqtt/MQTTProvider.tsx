@@ -4,7 +4,7 @@ Copyright (C) 2021-2024 Adrián Romero
 GNU GPL v3
 */
 
-import React, { useState, ReactNode } from "react";
+import React, { useRef, useState, ReactNode } from "react";
 import { Buffer } from "buffer";
 import mqtt from "mqtt";
 import type { QoS } from "mqtt-packet";
@@ -16,6 +16,7 @@ import {
 } from "mqtt";
 import match from "mqtt-match";
 import { isPlcPayload } from "../format/PlcValueFormat";
+import { resolveMqttUrl, sameOriginMqttUrl } from "./sameOriginSocket";
 
 import type {
     MQTTStatus,
@@ -27,6 +28,7 @@ import type {
 import { MQTTContext } from "./MQTTContext";
 
 const MQTTProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+    const connectGen = useRef(0);
     const [state, setState] = useState<{
         status: MQTTStatus;
         error?: Error;
@@ -54,7 +56,12 @@ const MQTTProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     };
 
     const connect = ({ url, options }: MQTTConnectInfo) => {
+        const gen = ++connectGen.current;
         disconnect();
+
+        void (async () => {
+        const target = resolveMqttUrl(url);
+        if (gen !== connectGen.current) return;
 
         try {
             // No `rejectUnauthorized: false` here. It is a Node-only mqtt.js
@@ -64,7 +71,33 @@ const MQTTProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
             // in a Node harness. TLS trust in the browser comes from the
             // browser's own trust store; a self-signed broker certificate has
             // to be installed there, not disabled here.
-            const client: MqttClient = mqtt.connect(url, options);
+            // Console `new WebSocket('wss://…/mqtt-ws',['mqtt'])` returns
+            // WS_OK in this Chrome, but mqtt.js opens `wss://host:443/mqtt-ws`
+            // and that upgrade fails. Force the exact working URL/socket.
+            const wsUrl = sameOriginMqttUrl() ?? target;
+            console.info("[mqtt] connect", target, "→", wsUrl);
+            const client: MqttClient = mqtt.connect(target, {
+                ...options,
+                ...(target.includes("/mqtt-ws") ? { path: "/mqtt-ws" } : {}),
+                transformWsUrl: () => wsUrl,
+                createWebsocket: (_url, protocols) => {
+                    const proto = Array.isArray(protocols)
+                        ? protocols
+                        : ["mqtt"];
+                    console.info("[mqtt] websocket", wsUrl, proto);
+                    const ws = new WebSocket(wsUrl, proto);
+                    ws.addEventListener("close", ev => {
+                        console.warn(
+                            "[mqtt] ws close",
+                            ev.code,
+                            ev.reason || "(no reason)",
+                            "clean=",
+                            ev.wasClean,
+                        );
+                    });
+                    return ws;
+                },
+            });
 
             const keepClient = (
                 status: MQTTStatus,
@@ -83,7 +116,21 @@ const MQTTProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
             client.on("connect", () => keepClient("Connected"));
 
-            client.on("error", () => keepClient("Error"));
+            client.on("error", (err: Error) => {
+                setState(s =>
+                    s.client === client
+                        ? {
+                              status: "Error",
+                              error:
+                                  err instanceof Error
+                                      ? err
+                                      : new Error("MQTT connection failed"),
+                              client,
+                              _subscriptions: s._subscriptions,
+                          }
+                        : s,
+                );
+            });
 
             client.on("reconnect", () => keepClient("Reconnecting"));
 
@@ -165,6 +212,7 @@ const MQTTProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
                 _subscriptions: s._subscriptions,
             }));
         }
+        })();
     };
 
     const subscribe = (
