@@ -59,6 +59,21 @@ export const VALUE_FORMAT_KEYS = [
     "moonIconValue",
     "starIconValue",
     "heartIconValue",
+    "plcBOOL",
+    "plcSINT",
+    "plcUSINT",
+    "plcBYTE",
+    "plcINT",
+    "plcUINT",
+    "plcWORD",
+    "plcDINT",
+    "plcUDINT",
+    "plcDWORD",
+    "plcLINT",
+    "plcULINT",
+    "plcLWORD",
+    "plcREAL",
+    "plcLREAL",
 ] as const;
 
 export const ICON_FORMAT_KEYS = [
@@ -75,6 +90,21 @@ export const ICON_FORMAT_KEYS = [
     "simpleGauge",
     "celsius",
     "percent",
+    "plcBOOL",
+    "plcSINT",
+    "plcINT",
+    "plcDINT",
+    "plcLINT",
+    "plcUSINT",
+    "plcUINT",
+    "plcUDINT",
+    "plcULINT",
+    "plcREAL",
+    "plcLREAL",
+    "plcBYTE",
+    "plcWORD",
+    "plcDWORD",
+    "plcLWORD",
 ] as const;
 
 const RETAIN_FIELD: CatalogFieldDef = {

@@ -15,6 +15,7 @@ import {
     IPublishPacket,
 } from "mqtt";
 import match from "mqtt-match";
+import { isPlcPayload } from "../format/PlcValueFormat";
 
 import type {
     MQTTStatus,
@@ -65,53 +66,32 @@ const MQTTProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
             // to be installed there, not disabled here.
             const client: MqttClient = mqtt.connect(url, options);
 
-            client.on("connect", () =>
-                setState(s => ({
-                    status: "Connected",
-                    client: s.client,
-                    _subscriptions: s._subscriptions,
-                })),
-            );
+            const keepClient = (
+                status: MQTTStatus,
+            ): void => {
+                setState(s =>
+                    s.client === client
+                        ? {
+                              status,
+                              client,
+                              error: s.error,
+                              _subscriptions: s._subscriptions,
+                          }
+                        : s,
+                );
+            };
 
-            client.on("error", () =>
-                setState(s => ({
-                    status: "Error",
-                    client: s.client,
-                    _subscriptions: s._subscriptions,
-                })),
-            );
+            client.on("connect", () => keepClient("Connected"));
 
-            client.on("reconnect", () =>
-                setState(s => ({
-                    status: "Reconnecting",
-                    client: s.client,
-                    _subscriptions: s._subscriptions,
-                })),
-            );
+            client.on("error", () => keepClient("Error"));
 
-            client.on("close", () =>
-                setState(s => ({
-                    status: "Closed",
-                    client: s.client,
-                    _subscriptions: s._subscriptions,
-                })),
-            );
+            client.on("reconnect", () => keepClient("Reconnecting"));
 
-            client.on("offline", () =>
-                setState(s => ({
-                    status: "Offline",
-                    client: s.client,
-                    _subscriptions: s._subscriptions,
-                })),
-            );
+            client.on("close", () => keepClient("Closed"));
 
-            client.on("disconnect", () =>
-                setState(s => ({
-                    status: "Disconnecting",
-                    client: s.client,
-                    _subscriptions: s._subscriptions,
-                })),
-            );
+            client.on("offline", () => keepClient("Offline"));
+
+            client.on("disconnect", () => keepClient("Disconnecting"));
 
             client.on(
                 "message",
@@ -140,7 +120,8 @@ const MQTTProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
                             }
                         }
                     } catch {
-                        value = raw;
+                        // Not the JSON envelope. Keep the original bytes so a
+                        // PLC value (DINT is 4 bytes, not text) can be decoded.
                     }
 
                     state._subscriptions.forEach(subs => {
@@ -229,6 +210,13 @@ const MQTTProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
             throw new Error("Not connected");
         }
 
+        const qos = options?.qos ?? 0;
+        const retain = options?.retain ?? false;
+        if (typeof message !== "string" && isPlcPayload(message)) {
+            state.client.publish(topic, message, { qos, retain });
+            return;
+        }
+
         const value =
             typeof message === "string" ? message : message.toString("utf8");
 
@@ -236,14 +224,11 @@ const MQTTProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
             value,
             options: {
                 qos: options?.qos,
-                retainValue: options?.retain ? "true" : "false",
+                retainValue: retain ? "true" : "false",
             },
         };
-        
-        state.client.publish(topic, JSON.stringify(payload), {
-            qos: options?.qos ?? 0,
-            retain: options?.retain ?? false,
-        });
+
+        state.client.publish(topic, JSON.stringify(payload), { qos, retain });
     };
 
     const clientoptions = state.client?.options;

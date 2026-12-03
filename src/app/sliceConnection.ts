@@ -22,6 +22,7 @@ import {
     ConnectedStatus,
     ConnectInfo,
 } from "../connection/ConnectionInfo";
+import { cyrb53str } from "../CryptFunctions";
 
 export type ApplicationConnected = ConnectedStatus;
 
@@ -89,6 +90,9 @@ export const connectionSlice = createSlice({
                 connected: action.payload.connected,
                 connectCredentials: action.payload.connectCredentials,
                 connectInfo: action.payload.connectInfo,
+                attrshash: cyrb53str(
+                    action.payload.connectInfo.dashboard.data ?? "",
+                ),
                 attrs: {},
             };
         },
@@ -103,6 +107,19 @@ export const connectionSlice = createSlice({
         connect: state => {
             if (state.status.name === "READY") {
                 state.status.connected = ConnectedStatus.CONNECTED;
+                // Widget attributes belong to a specific dashboard definition.
+                // When the dashboard JSX changes (a different slice, or an
+                // edited dashboard) the stored attributes no longer describe
+                // the same widgets, so they are dropped and re-keyed by the
+                // new content hash.
+                const prevHash = state.status.attrshash;
+                const hash = cyrb53str(
+                    state.status.connectInfo.dashboard.data ?? "",
+                );
+                if (hash !== prevHash) {
+                    state.status.attrshash = hash;
+                    state.status.attrs = {};
+                }
             } else {
                 state.status = {
                     name: "ERROR",
@@ -111,13 +128,6 @@ export const connectionSlice = createSlice({
                     error: null,
                 };
             }
-            //TODO: Load ands save attributes.
-            // const prevHash = state.attrshash;
-            // const hash = cyrb53str(state?.connectInfo?.dashboard.data ?? "");
-            // if (hash !== prevHash) {
-            //   state.attrshash = hash;
-            //   state.attrs = {};
-            // }
         },
         disconnect: state => {
             if (state.status.name === "READY") {

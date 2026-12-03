@@ -27,6 +27,7 @@ import {
     SimpleIconFormat,
 } from "../format/GaugeFormat";
 import { StringValueFormat } from "../format/ValueFormat";
+import { PlcValueFormat } from "../format/PlcValueFormat";
 import type { GridSpan } from "./types";
 
 export function gridSpanClass(span: unknown): string | undefined {
@@ -42,6 +43,10 @@ function unitLimits(props: Record<string, unknown>) {
         max: Number(props.formatMax ?? 100),
         step: Number(props.formatStep ?? 1),
     };
+}
+
+function plcTypeName(kind: string): string | undefined {
+    return kind.startsWith("plc") ? kind.slice(3) : undefined;
 }
 
 function unitSpread(props: Record<string, unknown>) {
@@ -64,6 +69,8 @@ function unitSpread(props: Record<string, unknown>) {
 /** Value format for Input / Slider / Button publish. */
 export function buildValueFormat(props: Record<string, unknown>) {
     const kind = String(props.formatKind ?? "string");
+    const plc = plcTypeName(kind);
+    if (plc) return PlcValueFormat(plc);
     if (kind === "string") return StringValueFormat();
     if (
         kind === "switchIconValue" ||
@@ -79,6 +86,8 @@ export function buildValueFormat(props: Record<string, unknown>) {
 
 /** Limits-aware format for SliderUnit, which reads min/max/step directly. */
 export function buildLimitsFormat(props: Record<string, unknown>) {
+    const plc = plcTypeName(String(props.formatKind ?? ""));
+    if (plc) return PlcValueFormat(plc);
     return unitSpread(props);
 }
 
@@ -107,6 +116,9 @@ export function buildIconFormat(props: Record<string, unknown>) {
     const kind = String(props.formatKind ?? "string");
     const title = String(props.title ?? "Gauge");
     const spread = unitSpread(props);
+
+    const plc = plcTypeName(kind);
+    if (plc) return PlcValueFormat(plc);
 
     switch (kind) {
         case "switchIcon":
@@ -151,6 +163,9 @@ export function demoPayloadBuffer(props: Record<string, unknown>): Buffer {
         kind === "heartIcon"
     ) {
         return Buffer.from("1");
+    }
+    if (kind.startsWith("plc")) {
+        return PlcValueFormat(kind.slice(3)).fromDisplay("0");
     }
     if (
         kind.includes("Gauge") ||

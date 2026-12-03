@@ -60,7 +60,9 @@ const ViewUnit: React.FC<ViewUnitProps> = ({
         suboptions,
     );
 
-    return <span className={className}>{format.toIcon(buffer)}</span>;
+    const icon =
+        typeof format?.toIcon === "function" ? format.toIcon(buffer) : null;
+    return <span className={className}>{icon}</span>;
 };
 
 export default ViewUnit;

@@ -21,7 +21,7 @@ import { Slider } from "antd";
 import { IClientPublishOptions, IClientSubscribeOptions } from "mqtt";
 import type { MQTTMessage } from "../mqtt/MQTTContext";
 import { useMQTTContext, useMQTTSubscribe } from "../mqtt/MQTTHooks";
-import type { LimitsFormat } from "../format/FormatTypes";
+import type { LimitsFormat, ValueFormat } from "../format/FormatTypes";
 import { DefaultLimits } from "../format/FormatConstants";
 
 import "./SliderUnit.css";
@@ -34,7 +34,7 @@ type SliderUnitProps = {
     puboptions?: IClientPublishOptions;
     suboptions?: IClientSubscribeOptions;
     subconvert?: ConvertBuffer;
-    format?: LimitsFormat;
+    format?: LimitsFormat & Partial<Pick<ValueFormat, "fromDisplay" | "toDisplay">>;
     className?: string;
 };
 
@@ -66,18 +66,28 @@ const SliderUnit: React.FC<SliderUnitProps> = ({
         suboptions,
     );
 
+    const encode = (value: number): Buffer => {
+        const typed = format as Partial<ValueFormat>;
+        return typed.fromDisplay
+            ? typed.fromDisplay(String(value))
+            : Buffer.from(value.toString());
+    };
+
     const onChangeComplete = (value: number) => {
-        const b = Buffer.from(value.toString());
-        publish(pubtopic, b, puboptions);
+        publish(pubtopic, encode(value), puboptions);
     };
     const onChange = (value: number) => {
-        const b = Buffer.from(value.toString());
-        setBuffer(b);
+        setBuffer(encode(value));
     };
+
+    const typed = format as Partial<ValueFormat>;
+    const shown = typed.toDisplay
+        ? Number(typed.toDisplay(buffer))
+        : Number(buffer.toString());
 
     return (
         <Slider
-            value={Number(buffer.toString())}
+            value={Number.isFinite(shown) ? shown : format.min}
             min={format.min}
             max={format.max}
             step={format.step}

@@ -68,6 +68,7 @@ import {
     SwitchValueFormat,
     NumberValueFormat,
 } from "./format/ValueFormat";
+import { PlcValueFormat } from "./format/PlcValueFormat";
 import {
     DimIconFormat,
     SwitchIconFormat,
@@ -189,6 +190,7 @@ const JSXCONTEXT = {
     Base64ValueFormat,
     SwitchValueFormat,
     NumberValueFormat,
+    PlcValueFormat,
 
     // Units
     Numeric,

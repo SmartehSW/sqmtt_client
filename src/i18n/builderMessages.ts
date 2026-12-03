@@ -86,6 +86,21 @@ export type BuilderMessages = {
         dashboardGauge: string;
         circularGauge: string;
         simpleGauge: string;
+        plcBOOL: string;
+        plcSINT: string;
+        plcUSINT: string;
+        plcBYTE: string;
+        plcINT: string;
+        plcUINT: string;
+        plcWORD: string;
+        plcDINT: string;
+        plcUDINT: string;
+        plcDWORD: string;
+        plcLINT: string;
+        plcULINT: string;
+        plcLWORD: string;
+        plcREAL: string;
+        plcLREAL: string;
     };
 };
 
@@ -110,6 +125,21 @@ const formatsEn: BuilderMessages["formats"] = {
     dashboardGauge: "Dashboard gauge",
     circularGauge: "Circular gauge",
     simpleGauge: "Simple gauge",
+    plcBOOL: "PLC BOOL",
+    plcSINT: "PLC SINT",
+    plcUSINT: "PLC USINT",
+    plcBYTE: "PLC BYTE",
+    plcINT: "PLC INT",
+    plcUINT: "PLC UINT",
+    plcWORD: "PLC WORD",
+    plcDINT: "PLC DINT",
+    plcUDINT: "PLC UDINT",
+    plcDWORD: "PLC DWORD",
+    plcLINT: "PLC LINT",
+    plcULINT: "PLC ULINT",
+    plcLWORD: "PLC LWORD",
+    plcREAL: "PLC REAL",
+    plcLREAL: "PLC LREAL",
 };
 
 export const builderEn: BuilderMessages = {
@@ -206,6 +236,21 @@ const formatsSi: BuilderMessages["formats"] = {
     dashboardGauge: "Merilnik na plošči",
     circularGauge: "Krožni merilnik",
     simpleGauge: "Preprost merilnik",
+    plcBOOL: "PLC BOOL",
+    plcSINT: "PLC SINT",
+    plcUSINT: "PLC USINT",
+    plcBYTE: "PLC BYTE",
+    plcINT: "PLC INT",
+    plcUINT: "PLC UINT",
+    plcWORD: "PLC WORD",
+    plcDINT: "PLC DINT",
+    plcUDINT: "PLC UDINT",
+    plcDWORD: "PLC DWORD",
+    plcLINT: "PLC LINT",
+    plcULINT: "PLC ULINT",
+    plcLWORD: "PLC LWORD",
+    plcREAL: "PLC REAL",
+    plcLREAL: "PLC LREAL",
 };
 
 export const builderSi: BuilderMessages = {
@@ -303,6 +348,21 @@ const formatsIt: BuilderMessages["formats"] = {
     dashboardGauge: "Indicatore dashboard",
     circularGauge: "Indicatore circolare",
     simpleGauge: "Indicatore semplice",
+    plcBOOL: "PLC BOOL",
+    plcSINT: "PLC SINT",
+    plcUSINT: "PLC USINT",
+    plcBYTE: "PLC BYTE",
+    plcINT: "PLC INT",
+    plcUINT: "PLC UINT",
+    plcWORD: "PLC WORD",
+    plcDINT: "PLC DINT",
+    plcUDINT: "PLC UDINT",
+    plcDWORD: "PLC DWORD",
+    plcLINT: "PLC LINT",
+    plcULINT: "PLC ULINT",
+    plcLWORD: "PLC LWORD",
+    plcREAL: "PLC REAL",
+    plcLREAL: "PLC LREAL",
 };
 
 export const builderIt: BuilderMessages = {
@@ -400,6 +460,21 @@ const formatsFr: BuilderMessages["formats"] = {
     dashboardGauge: "Jauge tableau de bord",
     circularGauge: "Jauge circulaire",
     simpleGauge: "Jauge simple",
+    plcBOOL: "PLC BOOL",
+    plcSINT: "PLC SINT",
+    plcUSINT: "PLC USINT",
+    plcBYTE: "PLC BYTE",
+    plcINT: "PLC INT",
+    plcUINT: "PLC UINT",
+    plcWORD: "PLC WORD",
+    plcDINT: "PLC DINT",
+    plcUDINT: "PLC UDINT",
+    plcDWORD: "PLC DWORD",
+    plcLINT: "PLC LINT",
+    plcULINT: "PLC ULINT",
+    plcLWORD: "PLC LWORD",
+    plcREAL: "PLC REAL",
+    plcLREAL: "PLC LREAL",
 };
 
 export const builderFr: BuilderMessages = {
@@ -497,6 +572,21 @@ const formatsDe: BuilderMessages["formats"] = {
     dashboardGauge: "Dashboard-Anzeige",
     circularGauge: "Kreisanzeige",
     simpleGauge: "Einfache Anzeige",
+    plcBOOL: "PLC BOOL",
+    plcSINT: "PLC SINT",
+    plcUSINT: "PLC USINT",
+    plcBYTE: "PLC BYTE",
+    plcINT: "PLC INT",
+    plcUINT: "PLC UINT",
+    plcWORD: "PLC WORD",
+    plcDINT: "PLC DINT",
+    plcUDINT: "PLC UDINT",
+    plcDWORD: "PLC DWORD",
+    plcLINT: "PLC LINT",
+    plcULINT: "PLC ULINT",
+    plcLWORD: "PLC LWORD",
+    plcREAL: "PLC REAL",
+    plcLREAL: "PLC LREAL",
 };
 
 export const builderDe: BuilderMessages = {

@@ -38,6 +38,11 @@ function emitFormat(props: Record<string, unknown>, forGauge = false): string {
         }
     };
 
+    if (kind.startsWith("plc")) {
+        const call = `PlcValueFormat("${kind.slice(3)}")`;
+        return forGauge ? `ToIconFormat(${call})` : call;
+    }
+
     switch (kind) {
         case "string":
             return forGauge ? "StringIconFormat()" : "StringValueFormat()";
