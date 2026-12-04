@@ -12,6 +12,8 @@ allow-same-origin), the frame has an opaque origin and cannot use cookies.
 The parent injects the ticket via postMessage instead.
 */
 
+import { setProjectTopicId } from "./projectTopic";
+
 export type SmartehSso = {
     /** Broker WSS URL from the management service, when configured. */
     url: string | null;
@@ -21,6 +23,8 @@ export type SmartehSso = {
     password: string;
     /** Ticket lifetime in seconds (0 when unknown). */
     expiresIn: number;
+    /** Project the dashboard opened this client from. Topics are locked under it. */
+    projectId: string | null;
 };
 
 const DEFAULT_API_PATH = "/dashboard/api/mqtt/credentials";
@@ -97,6 +101,7 @@ function waitForPostMessageAuth(timeoutMs = 20000): Promise<SmartehSso | null> {
                 username?: unknown;
                 password?: unknown;
                 expiresIn?: unknown;
+                projectId?: unknown;
             };
             if (data?.type !== AUTH_MESSAGE) return;
             if (
@@ -111,6 +116,9 @@ function waitForPostMessageAuth(timeoutMs = 20000): Promise<SmartehSso | null> {
                 typeof data.url === "string" && data.url.trim()
                     ? normalizeBrokerUrl(data.url.trim())
                     : normalizeBrokerUrl(null);
+            const projectId =
+                typeof data.projectId === "string" ? data.projectId : null;
+            setProjectTopicId(projectId);
             finish({
                 url,
                 username: data.username,
@@ -120,6 +128,7 @@ function waitForPostMessageAuth(timeoutMs = 20000): Promise<SmartehSso | null> {
                     Number.isFinite(data.expiresIn)
                         ? data.expiresIn
                         : 0,
+                projectId,
             });
         };
 
@@ -152,7 +161,10 @@ function parentOrigin(): string {
  * platform integration is not deployed.
  */
 export const loadSmartehSso = async (): Promise<SmartehSso | null> => {
-    if (!isSmartehHosted()) return null;
+    if (!isSmartehHosted()) {
+        setProjectTopicId(null);
+        return null;
+    }
 
     if (isSmartehEmbed()) {
         return waitForPostMessageAuth();
@@ -181,6 +193,7 @@ export const loadSmartehSso = async (): Promise<SmartehSso | null> => {
             username?: unknown;
             url?: unknown;
             expiresIn?: unknown;
+            projectId?: unknown;
         };
 
         if (
@@ -202,12 +215,16 @@ export const loadSmartehSso = async (): Promise<SmartehSso | null> => {
             typeof data.expiresIn === "number" && Number.isFinite(data.expiresIn)
                 ? data.expiresIn
                 : 0;
+        const projectId =
+            typeof data.projectId === "string" ? data.projectId : null;
+        setProjectTopicId(projectId);
 
         return {
             url,
             username: data.username,
             password: data.ticket,
             expiresIn,
+            projectId,
         };
     } catch (error) {
         console.warn("[smarteh-sso] credential request error", error);

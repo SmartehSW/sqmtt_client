@@ -40,6 +40,8 @@ import {
     Base64ValueFormat,
 } from "../format/ValueFormat";
 import Title from "antd/lib/typography/Title";
+import ProjectTopicInput from "../smarteh/ProjectTopicInput";
+import { projectTopicPrefix } from "../smarteh/projectTopic";
 
 import "./Publisher.css";
 
@@ -171,14 +173,16 @@ const Publisher: React.FC<PublisherProps> = ({
                 <div className="myhPublisher-header">
                     <div className="myhPublisher-title">
                         <Title level={5}>
-                            {prefixtopic + (optiontopic ? "" : topic)}
+                            {projectTopicPrefix() +
+                                prefixtopic +
+                                (optiontopic ? "" : topic)}
                         </Title>
                     </div>
                     <div className="myhPublisher-send">
                         <div className="myhPublisher-sendinput">
                             {optiontopic && (
                                 <Form.Item name="topic">
-                                    <Input autoComplete="off" />
+                                    <ProjectTopicInput />
                                 </Form.Item>
                             )}
                         </div>

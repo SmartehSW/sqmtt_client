@@ -7,6 +7,8 @@ import {
     getLocalizedWidgetDef,
     getValueFormatOptions,
 } from "./builderI18n";
+import ProjectTopicInput from "../smarteh/ProjectTopicInput";
+import { topicSuffix } from "../smarteh/projectTopic";
 
 type WidgetInspectorProps = {
     widget: BuilderWidget | null;
@@ -66,6 +68,12 @@ const WidgetInspector: React.FC<WidgetInspectorProps> = ({
                             options={formatOptions}
                             onChange={v => patch(field.key, v)}
                             style={{ width: "100%" }}
+                        />
+                    ) : field.type === "topic" ? (
+                        <ProjectTopicInput
+                            value={topicSuffix(String(widget.props[field.key] ?? ""))}
+                            placeholder={field.placeholder}
+                            onChange={e => patch(field.key, e.target.value)}
                         />
                     ) : (
                         <Input

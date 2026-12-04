@@ -17,6 +17,7 @@ import {
 import match from "mqtt-match";
 import { isPlcPayload } from "../format/PlcValueFormat";
 import { resolveMqttUrl, sameOriginMqttUrl } from "./sameOriginSocket";
+import { withProjectTopic } from "../smarteh/projectTopic";
 
 import type {
     MQTTStatus,
@@ -41,9 +42,11 @@ const MQTTProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
     const pubsubTopic = (topic: string): string => {
         const clientoptions = state.client?.options;
-        return topic
-            .replace("$[clientId]", clientoptions?.clientId ?? "$[clientId]")
-            .replace("$[username]", clientoptions?.username ?? "$[username]");
+        return withProjectTopic(
+            topic
+                .replace("$[clientId]", clientoptions?.clientId ?? "$[clientId]")
+                .replace("$[username]", clientoptions?.username ?? "$[username]"),
+        );
     };
 
     const disconnect = () => {

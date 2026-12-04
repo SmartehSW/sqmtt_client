@@ -30,6 +30,7 @@ import { Button, CheckboxOptionType, Radio, Tag } from "antd";
 import SVGIcon from "../format/SVGIcon";
 import { faPlay, faPause, faBan } from "@fortawesome/free-solid-svg-icons";
 import Title from "antd/lib/typography/Title";
+import { withProjectTopic } from "../smarteh/projectTopic";
 
 import "./LogTool.css";
 
@@ -74,7 +75,7 @@ const LogTool: React.FC<LogToolProps> = ({
         <div className={`myhLogTool ${className}`}>
             <div className="myhLogTool-header">
                 <Title className="myhLogTool-title" level={5}>
-                    {subtopic}
+                    {withProjectTopic(subtopic)}
                 </Title>
                 <div className="myhLogTool-options">
                     {typeof suboptions?.qos === "number" && (
